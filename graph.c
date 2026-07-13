@@ -104,7 +104,6 @@ void transToMatrix(ALGraph * graph)
 {
 	int i=0,j=0;
 	//就是创建矩阵（也就二维数组） 
-	//double **parray = (double *)malloc(sizeof(double)*graph->nodenum); 
 	parray = (double *)malloc(sizeof(double)*graph->nodenum); 
 	CNode *p = (CNode *)malloc(sizeof(CNode)); 
 	for(i=0;i<graph->nodenum;i++)
@@ -163,25 +162,24 @@ void createGuideGraph(ALGraph * graph,ALGraph * guidgraph)
 	CNode *node2 = NULL; 
 	//游览路径尽量不走已经走过的路，最后要回到出发点乘车 
 	char targetVertex[10] = "";
+	int isEnd = 0;
 	for(i = 0;i<graph->nodenum;i++) //path保存的是深度优先遍历顺序的顶点，因此顶点数和图的顶点数一样多 
 	{
 		if(i==0)//第一个节点 
 		{
 			guidePath[n++] = path[i];
-			printf("%s ",path[i]);
 		}else if(i == graph->nodenum-1)//访问到了最后一个节点 
 		{
 			guidePath[n++] = path[i];
-			printf("%s ",path[i]);
 			if(!isedg(*graph,path[i],path[0]))
 			{
 				flag = 1; 
+				isEnd = 1;
 				strcpy(targetVertex,path[0]);
 			} 			
 		} else //浏览途中的节点 
 		{
 			guidePath[n++] = path[i];
-			printf("%s ",path[i]);
 			if(!isedg(*graph,path[i],path[i+1])) 
 			{
 				flag = 1; 
@@ -190,18 +188,19 @@ void createGuideGraph(ALGraph * graph,ALGraph * guidgraph)
 		}
 		if(flag)//在已经浏览的景点路径中寻找可以到达下一个顶点 的顶点并复制到 guidePath
 		{
-			int tempIndex = n-1;
-			int temp =  0; 
-			int mm = n-1;
-			for(mm=n-1;mm>=0;mm--)
-			{
-				if(strcmp(targetVertex,guidePath[mm]) ==0)
-				{
-					temp = mm;
-				}
-			} 
+			int tempIndex = n-1;					
 			while(!isedg(*graph,guidePath[tempIndex],targetVertex))
 			{
+				int temp =  0;
+				int mm = tempIndex;
+				for(;mm>=0;mm--)
+				{
+					if(strcmp(targetVertex,guidePath[mm]) ==0)
+					{
+						temp = mm;
+						break; 
+					}
+				} 
 				if(getEdgeNum(graph,guidePath[tempIndex])>1)
 				{					
 					CNode *p=NULL;
@@ -212,16 +211,16 @@ void createGuideGraph(ALGraph * graph,ALGraph * guidgraph)
 						{
 							for(;temp<tempIndex-1;temp++)
 							{
-								if(isedg(*graph,graph->roadlist[p->index].data,guidePath[temp]))
+								if(strcmp(graph->roadlist[p->index].data,guidePath[temp])==0)
 								{
 									break;
 								}
 							}
-						}
-						if(temp != tempIndex-1)
-						{
-							break;
-						}
+							if(temp != tempIndex-1)
+							{
+								break;
+							}
+						}						
 					}
 					if(p!=NULL) //找到其他路径 
 					{
@@ -237,12 +236,15 @@ void createGuideGraph(ALGraph * graph,ALGraph * guidgraph)
 				
 				if(tempIndex>=0)
 				{
-					guidePath[n++] = path[tempIndex];
-					printf("%s ",path[tempIndex]);
+					guidePath[n++] = guidePath[tempIndex];
 				}else
 				{
 					break;
 				}
+			}
+			if(isEnd) //游览结束 
+			{
+				guidePath[n] = guidePath[0];
 			}
 		} 
 		flag = 0;

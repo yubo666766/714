@@ -63,8 +63,10 @@ int main()
 				break; 
 			case  4:
 				//导游路线中的回路
+				transToMatrix(&guidegraph);//初始化邻接矩阵parray存的是 guidegraph
 				printGraph(&guidegraph);
 				islooptest(guidegraph); 
+				transToMatrix(&graph); //恢复邻接矩阵parray存的是 graph
 				printf("\n");
 				break; 
 			case  5:
