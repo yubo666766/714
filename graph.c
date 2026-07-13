@@ -358,11 +358,12 @@ void createGuideGraphEX(ALGraph * graph,ALGraph * guidgraph,int n)
 			if(p->index == j)
 			{
 				node->length = p->length;
+				break;
 			}
 		}
 		node->index = j;
-		node->next = graph->roadlist[i].first;
-		graph->roadlist[i].first = node; 
+		node->next = guidgraph->roadlist[i].first;
+		guidgraph->roadlist[i].first = node; 
 		edgnum ++ ;		
 	}
 	guidgraph->nodenum = graph->nodenum;
