@@ -1,80 +1,151 @@
-
 #include "main.h"
 #include <ctype.h>
+#include <windows.h>
 
 int main()
 {
-	ALGraph graph;
-	ALGraph guidegraph; 
-	int opt = 0;  
-	char buf[100]; 
-	int path[MAXNUM][MAXNUM];  //´æµÄÊÇiµ½jÁ½¸ö¶¥µãµÄ×î¶ÌÂ·¾¶£¨¶¥µãĞòÁĞ£©
-	double shortpath[MAXNUM][MAXNUM]; //±£´æµÄÊÇiµ½jÁ½¸ö¶¥µã×î¶ÌÂ·¾¶µÄÈ¨ÖØ£¨±ÈÈç¹«ÀïÊı£©
-	
-	//¼ÓÔØÍ¼
-	loadGraph(&graph); 
-	//°Ñ¾°ÇøÂ·ÓÉÍ¼ÖĞ¾°µã¼äµÄ±ß´æµ½¶şÎ¬Êı×é 
-	transToMatrix(&graph);
-	
-	if(usermenu()==0)//ÍË³öÏµÍ³ 
-		return 0;
-		
-	showMenu(); 
-	while(2)
-	{
-		printf("ÇëÊäÈëÄãµÄÑ¡Ôñ£º");
-		scanf("%s",buf);
-		while(1)
-		{
-			if(!isdigit(buf[0])){
-				printf("ÄãÊäÈëµÄ²»ÊÇÊı×Ö£¬ÇëÖØĞÂÊäÈëÄãµÄÑ¡Ôñ£º");
-				scanf("%s",buf);
-			}else if(atoi(&buf[0])<0||atoi(&buf[0])>5)
-			{
-				printf("ÄãÊäÈëµÄÊı×ÖÓĞ´íÎó£¬ÇëÖØĞÂÊäÈëÄãµÄÑ¡Ôñ£º");
-				scanf("%s",buf);
-			}else{				
-				opt = atoi(&buf[0]);
-				break;
-			}
-		}
-		
-		switch(opt)
-		{
-			case 0:
-				return 0;
-			case  1:
-				//´´½¨¾°Çø¾°µãÍ¼
-				createGraph(&graph);
-				//±£´æÍ¼ 
-				saveGraph(&graph);
-				transToMatrix(&graph); 
-				printf("\n");
-				break; 
-			case  2:
-				//¾°Çø¾°µã·Ö²¼Í¼
-				printGraph(&graph);
-				printf("\n");
-				break; 
-			case  3:
-				//µ¼ÓÎÂ·Ïß
-				createGuideGraph(&graph,&guidegraph);
-				printf("\n");
-				break; 
-			case  4:
-				//µ¼ÓÎÂ·ÏßÖĞµÄ»ØÂ·
-				transToMatrix(&guidegraph);//³õÊ¼»¯ÁÚ½Ó¾ØÕóparray´æµÄÊÇ guidegraph
-				printGraph(&guidegraph);
-				islooptest(guidegraph); 
-				transToMatrix(&graph); //»Ö¸´ÁÚ½Ó¾ØÕóparray´æµÄÊÇ graph
-				printf("\n");
-				break; 
-			case  5:
-				//Á½¸ö¾°µã¼äµÄ×î¶ÌÂ·¾¶ºÍ¾àÀë
-				minDistance(graph,path,shortpath); 
-				printf("\n");
-				break;	
-		} 
-	}
-	return 0;
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    
+    printf("ç¨‹åºå¯åŠ¨...\n");
+    
+    ALGraph graph;
+    printf("ALGraph å£°æ˜å®Œæˆ\n");
+    
+    ALGraph guidegraph;
+    printf("guidegraph å£°æ˜å®Œæˆ\n");
+    
+    Context ctx;
+    printf("Context å£°æ˜å®Œæˆ\n");
+    
+    int opt = 0;
+    char buf[100];
+    printf("åŸºæœ¬å˜é‡å£°æ˜å®Œæˆ\n");
+    
+    int (*path)[MAXNUM] = (int (*)[MAXNUM])malloc(sizeof(int) * MAXNUM * MAXNUM);
+    printf("path å†…å­˜åˆ†é…å®Œæˆ\n");
+    
+    double (*shortpath)[MAXNUM] = (double (*)[MAXNUM])malloc(sizeof(double) * MAXNUM * MAXNUM);
+    printf("shortpath å†…å­˜åˆ†é…å®Œæˆ\n");
+    
+    if (path == NULL || shortpath == NULL)
+    {
+        printf("å†…å­˜åˆ†é…å¤±è´¥ï¼\n");
+        return 0;
+    }
+
+    printf("åˆå§‹åŒ–ä¸Šä¸‹æ–‡...\n");
+    initContext(&ctx);
+    printf("ä¸Šä¸‹æ–‡åˆå§‹åŒ–å®Œæˆ\n");
+
+    printf("åŠ è½½å›¾æ•°æ®...\n");
+    loadGraph(&graph);
+    printf("å›¾åŠ è½½å®Œæˆï¼Œé¡¶ç‚¹æ•°: %dï¼Œè¾¹æ•°: %d\n", graph.nodenum, graph.edgnum);
+    
+    if (graph.nodenum <= 0)
+    {
+        printf("å›¾åŠ è½½å¤±è´¥æˆ–é¡¶ç‚¹æ•°æ— æ•ˆï¼Œç¨‹åºé€€å‡ºï¼\n");
+        free(path);
+        free(shortpath);
+        freeContext(&ctx);
+        return 0;
+    }
+    
+    printf("è½¬æ¢ä¸ºé‚»æ¥çŸ©é˜µ...\n");
+    transToMatrix(&graph, &ctx);
+    printf("é‚»æ¥çŸ©é˜µè½¬æ¢å®Œæˆ\n");
+
+    printf("è°ƒç”¨ usermenu...\n");
+    if (usermenu() == 0)
+    {
+        printf("usermenu è¿”å› 0ï¼Œé€€å‡º...\n");
+        free(path);
+        free(shortpath);
+        freeContext(&ctx);
+        return 0;
+    }
+
+    showMenu();
+    while (1)
+    {
+        printf("è¯·è¾“å…¥æ‚¨çš„é€‰æ‹©ï¼š");
+        if (fgets(buf, sizeof(buf), stdin) == NULL)
+        {
+            continue;
+        }
+        buf[strcspn(buf, "\n")] = '\0';
+
+        while (1)
+        {
+            if (buf[0] == '\0')
+            {
+                printf("è¯·è¾“å…¥æœ‰æ•ˆçš„æ•°å­—ï¼ˆ0-5ï¼‰ï¼Œè¯·é‡æ–°è¾“å…¥ï¼š");
+                if (fgets(buf, sizeof(buf), stdin) == NULL)
+                {
+                    continue;
+                }
+                buf[strcspn(buf, "\n")] = '\0';
+            }
+            else if (!isdigit(buf[0]))
+            {
+                printf("æ‚¨è¾“å…¥çš„ä¸æ˜¯æ•°å­—ï¼Œè¯·é‡æ–°è¾“å…¥é€‰æ‹©ï¼š");
+                if (fgets(buf, sizeof(buf), stdin) == NULL)
+                {
+                    continue;
+                }
+                buf[strcspn(buf, "\n")] = '\0';
+            }
+            else if (atoi(buf) < 0 || atoi(buf) > 5)
+            {
+                printf("è¯·è¾“å…¥æœ‰æ•ˆçš„æ•°å­—ï¼ˆ0-5ï¼‰ï¼Œè¯·é‡æ–°è¾“å…¥ï¼š");
+                if (fgets(buf, sizeof(buf), stdin) == NULL)
+                {
+                    continue;
+                }
+                buf[strcspn(buf, "\n")] = '\0';
+            }
+            else
+            {
+                opt = atoi(buf);
+                break;
+            }
+        }
+
+        switch (opt)
+        {
+            case 0:
+                free(path);
+                free(shortpath);
+                freeContext(&ctx);
+                return 0;
+            case 1:
+                createGraph(&graph);
+                saveGraph(&graph);
+                transToMatrix(&graph, &ctx);
+                printf("\n");
+                break;
+            case 2:
+                printGraph(&graph, &ctx);
+                printf("\n");
+                break;
+            case 3:
+                createGuideGraph(&graph, &guidegraph, &ctx);
+                printf("\n");
+                break;
+            case 4:
+                transToMatrix(&guidegraph, &ctx);
+                printGraph(&guidegraph, &ctx);
+                islooptest(guidegraph);
+                transToMatrix(&graph, &ctx);
+                printf("\n");
+                break;
+            case 5:
+                minDistance(graph, path, shortpath, &ctx);
+                printf("\n");
+                break;
+        }
+    }
+
+    freeContext(&ctx);
+    return 0;
 }

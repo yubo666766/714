@@ -1,205 +1,223 @@
 #include "travels.h"
 
-int visited[MAXNUM];//±ê¼ÇÒÑ¾­·ÃÎÊµÄ¾­µä  0 Î´·ÃÎÊ  1 ÒÑ¾­·ÃÎÊ
-char path[MAXNUM][10];  //´æ´¢±éÀú¹ı³ÌÖĞË³Ğò ·ÃÎÊµÄ¾°µãÃû³Æ   
-CNode *p;
-extern double **parray; 
-typedef char str[10];
-//Éî¶ÈÓÅÏÈ±éÀú
-void DFSTraverse(ALGraph graph)
+void DFSTraverse(ALGraph graph, Context *ctx)
 {
-	int i = 0;
-	//³õÊ¼»¯±ê¼ÇËùÓĞ¶¥µã¶¼ÊÇÃ»ÓĞ·ÃÎÊ 
-	for(i=0;i<graph.nodenum;i++)
-	{
-		visited[i] = 0;
-	}
-	//°´ÕÕÉî¶ÈÓÅÏÈ·ÃÎÊ¾°Çø¾°µã 
-	 for(i=0;i<graph.nodenum;i++)
-	{
-		if(!visited[i])
-		{
-			DFS(graph,i);
-		}
-	}
-} 
-int index = 0;
-//Éî¶È±éÀúµİ¹é
-void DFS(ALGraph graph,int i)
-{
-    visited[i] = 1; //±ê¼ÇµÚi½ÚµãÒÑ¾­·ÃÎÊ
-	strcpy(path[index++],graph.roadlist[i].data);//¸´ÖÆ·ÃÎÊ½ÚµãµÄÃû³Æµ½·ÃÎÊÊı×éÖĞ 
-	//printf("-->%s",graph.roadlist[i].data); 
-	//²éÕÒ·ÃÎÊ½ÚµãµÄÁÚ½Ó¶¥µãÊÇ·ñÒÑ¾­·ÃÎÊ£¬Ã»ÓĞ·ÃÎÊµÄ»°¼ÌĞø²ÉÓÃÉî¶ÈÓÅÏÈ±éÀúĞÎÊ½½øĞĞ·ÃÎÊ
-	for(p=graph.roadlist[i].first;p!=NULL;p=p->next)
-	{
-		if(!visited[p->index])
-		{
-			DFS(graph,p->index);
-			p = graph.roadlist[i].first;   //·Àµİ¹é»ØÈ¥Ê±ºò³öÏÖ¿ÕÖ¸Õë 
-		}
-	} 
-} 
-//ÊÇ·ñÊÇ±ß
-int isedg(ALGraph graph,char * e1,char * e2)
-{
-	int i = locate(graph,e1);
-	int j = locate(graph,e2);
-	CNode *p;
-	for(p=graph.roadlist[i].first;p!=NULL;p=p->next)
-	{
-		if(p->index == j)
-		{
-			return 1;
-		}
-	}
-	return 0;
-} 
+    int i = 0;
+    ctx->index = 0;
+    for (i = 0; i < graph.nodenum; i++)
+    {
+        ctx->visited[i] = 0;
+    }
+    for (i = 0; i < graph.nodenum; i++)
+    {
+        if (!ctx->visited[i])
+        {
+            DFS(graph, i, ctx);
+        }
+    }
+}
 
-//»ñÈ¡Á½¸ö¶¥µã¼äµÄ±ß³¤ 
-int getlength(ALGraph graph,int i,int j)
+void DFS(ALGraph graph, int i, Context *ctx)
 {
-	for(p=graph.roadlist[i].first;p!=NULL;p=p->next)
-	{
-		if(p->index == j)
-		{
-			return p->length;
-		}
-	}
-	return 0;
-} 
+    ctx->visited[i] = 1;
+    strcpy(ctx->path[ctx->index++], graph.roadlist[i].data);
 
+    CNode *p = graph.roadlist[i].first;
+    while (p != NULL)
+    {
+        if (!ctx->visited[p->index])
+        {
+            DFS(graph, p->index, ctx);
+            p = graph.roadlist[i].first;
+        }
+        else
+        {
+            p = p->next;
+        }
+    }
+}
 
-//¼ÆËã×î¶ÌÂ·¾¶  path ±£´æµÄÊÇiµ½jÁ½¸ö¶¥µãµÄ×î¶ÌÂ·¾¶£¨¶¥µãĞòÁĞ£©   shortpath ±£´æµÄÊÇiµ½jÁ½¸ö¶¥µã×î¶ÌÂ·¾¶µÄÈ¨ÖØ£¨±ÈÈç¹«ÀïÊı£© 
-void shortPath(ALGraph graph,int path[][MAXNUM],double shortpath[][MAXNUM])
+int isedg(ALGraph graph, char *e1, char *e2)
 {
-	int i=0;
-	int j=0;
-	int k=0; 
-	for(i=0;i<graph.nodenum;i++)
-	{
-		for(j=0;j<graph.nodenum;j++)
-		{
-			shortpath[i][j] = parray[i][j];//ÁÚ½Ó¾ØÕóµÄ±ß³¤³õÊ¼»¯µ½×î¶Ì¾àÀëµÄ¶şÎ¬Êı¾İ
-			if(parray[i][j]<INF) //±íÊ¾i¶¥µãµ½j¶¥µãÓĞ±ß 
-			{
-				path[i][j] = i;
-			} 
-		}
-	}
-	//¼ÆËãÈÎÒâÁ½µã¼äµÄ×î¶Ì¾àÀë 
-	for(i=0;i<graph.nodenum;i++)
-	{
-		for(j=0;j<graph.nodenum;j++)
-		{
-			for(k=0;k<graph.nodenum;k++)
-			{
-				
-				if((shortpath[i][k]+shortpath[k][j])<shortpath[i][j])  //±íÃ÷´Ói½Úµãµ½j½Úµã¾­¹ıK½Úµã»á¸ü¼Ó½ü 
-				{
-					shortpath[i][j] = shortpath[i][k]+shortpath[k][j]; 
-					path[i][j] = k;
-				} 
-			} 
-		}
-	}
-} 
-//ÏÔÊ¾×î¶ÌÂ·¾¶
-void printPath(ALGraph graph,int path[][MAXNUM],double shortpath[][MAXNUM],int i,int j)
-{	
-	int x = path[i][j];
-	if(x == i)
-	{
-		printf("->%s",graph.roadlist[j].data);
-	}else
-	{
-		printPath(graph,path,shortpath,i,x);
-		printPath(graph,path,shortpath,x,j);
-	}
-} 
-//ÊÇ·ñÓĞ»ØÂ·
+    int i = locate(graph, e1);
+    int j = locate(graph, e2);
+    CNode *p;
+    for (p = graph.roadlist[i].first; p != NULL; p = p->next)
+    {
+        if (p->index == j)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int getlength(ALGraph graph, int i, int j)
+{
+    CNode *p;
+    for (p = graph.roadlist[i].first; p != NULL; p = p->next)
+    {
+        if (p->index == j)
+        {
+            return p->length;
+        }
+    }
+    return 0;
+}
+
+void shortPath(ALGraph graph, int path[][MAXNUM], double shortpath[][MAXNUM], Context *ctx)
+{
+    int i = 0;
+    int j = 0;
+    int k = 0;
+
+    for (i = 0; i < graph.nodenum; i++)
+    {
+        for (j = 0; j < graph.nodenum; j++)
+        {
+            shortpath[i][j] = ctx->parray[i][j];
+            if (ctx->parray[i][j] < INF)
+            {
+                path[i][j] = i;
+            }
+        }
+    }
+
+    for (i = 0; i < graph.nodenum; i++)
+    {
+        for (j = 0; j < graph.nodenum; j++)
+        {
+            for (k = 0; k < graph.nodenum; k++)
+            {
+                if ((shortpath[i][k] + shortpath[k][j]) < shortpath[i][j])
+                {
+                    shortpath[i][j] = shortpath[i][k] + shortpath[k][j];
+                    path[i][j] = k;
+                }
+            }
+        }
+    }
+}
+
+void printPath(ALGraph graph, int path[][MAXNUM], double shortpath[][MAXNUM], int i, int j)
+{
+    int x = path[i][j];
+    if (x == i)
+    {
+        printf("->%s", graph.roadlist[j].data);
+    }
+    else
+    {
+        printPath(graph, path, shortpath, i, x);
+        printPath(graph, path, shortpath, x, j);
+    }
+}
+
 int islooptest(ALGraph graph)
 {
-	str *pnode = (str *)malloc(sizeof(str)*graph.nodenum); //±£´æÈë¶ÈÎª0µÄ¶¥µãÃû³Æ
-	int *indegree = (int *)malloc(sizeof(int)*graph.nodenum); //±£´æ¶¥µãµÄÈë¶ÁÊıÁ¿
-	int *degarr = (int *)malloc(sizeof(int)*graph.nodenum); //±£´æÈë¶ÈÎª0µÄ¶¥µã
-	CNode *p = (CNode *) malloc(sizeof(CNode));
-	int i = 0;
-	int top = 0;
-	int j = 0;
-	int count = 0;
-	//³õÊ¼»¯ËùÓĞ¶¥µãµÄÈë¶ÈÎª0 
-	for(i=0;i<graph.nodenum;i++)
-	{
-		indegree[i] = 0;	 
-	} 
-	//Í³¼ÆËùÓĞ¶¥µãµÄÈë¶ÈÊı
-	 for(i=0;i<graph.nodenum;i++)
-	{
-		for(p=graph.roadlist[i].first;p!=NULL;p=p->next)
-		{
-			indegree[p->index]++;
-		}	 
-	}
-	//ÕÒ³öÈë¶ÈÎª0µÄ¶¥µã£¬±£´æµ½ degarr ÖĞ
-	for(i=0;i<graph.nodenum;i++)
-	{
-		if(indegree[i]==0)
-		{
-			degarr[top++] = i;
-		}	 
-		
-	}
-	 //È¥³ıÈë¶ÈÎª0µÄ¶¥µãj£¬²¢ÕÒ³ö¶¥µãjµÄÁÚ½Ó¶¥µãÊÇ·ñÓĞÈë¶ÈÎª0µÄ¶¥µã
-	 while(top!=0)
-	 {
-	 	j = degarr[--top];
-	 	strcpy(pnode[count++],graph.roadlist[j].data);//½«Èë¶ÈÎª0µÄ¶¥µãÃû³Æ¿½±´µ½ pnode
-	 	//¼ì²éÁÚ½Ó¶¥µãÈ¥µôºÍj¶¥µãµÄ±ß£¬Èë¶ÈÊÇ·ñ±äÎª0
-		for(p=graph.roadlist[j].first;p!=NULL;p=p->next)
-		{
-			indegree[p->index]--;
-			if(indegree[p->index] == 0)  
-				degarr[top++] = p->index;
-		}
-	  } 
-	  //ÅĞ¶ÏÊÇ·ñÓĞ»ØÂ·£¬È»ºóÊä³ö
-	  if(count<graph.nodenum)
-	  {
-	  	printf("Í¼ÖĞÓĞ»ØÂ·,»ØÂ·ÊÇ£º\n");
-	  	for(i = 0;i < graph.nodenum;i++)
-	  	{
-	  		for(j=0;j<count;j++) //ÅĞ¶Ïi½ÚµãÊÇ·ñÊÇÈë¶ÈÎª0µÄ½Úµã 
-	  		{
-	  			if(strcmp(graph.roadlist[i].data,pnode[j])==0) 
-	  				break;
-			}
-			if(j>=count) 
-				printf("%s-",graph.roadlist[i].data);
-		}
-	  	return 0;
-	  }else
-	  {
-	  	printf("²»´æÔÚ»ØÂ·£¡\n");
-	  	return 1;
-	  } 	 
-} 
-//²éÑ¯×î¶Ì¾àÀë
-void minDistance(ALGraph graph,int path[][MAXNUM],double shortpath[][MAXNUM])
+    typedef char str[10];
+    str *pnode = (str *)malloc(sizeof(str) * graph.nodenum);
+    int *indegree = (int *)malloc(sizeof(int) * graph.nodenum);
+    int *degarr = (int *)malloc(sizeof(int) * graph.nodenum);
+    CNode *p;
+    int i = 0;
+    int top = 0;
+    int j = 0;
+    int count = 0;
+
+    for (i = 0; i < graph.nodenum; i++)
+    {
+        indegree[i] = 0;
+    }
+
+    for (i = 0; i < graph.nodenum; i++)
+    {
+        for (p = graph.roadlist[i].first; p != NULL; p = p->next)
+        {
+            indegree[p->index]++;
+        }
+    }
+
+    for (i = 0; i < graph.nodenum; i++)
+    {
+        if (indegree[i] == 0)
+        {
+            degarr[top++] = i;
+        }
+    }
+
+    while (top != 0)
+    {
+        j = degarr[--top];
+        strcpy(pnode[count++], graph.roadlist[j].data);
+
+        for (p = graph.roadlist[j].first; p != NULL; p = p->next)
+        {
+            indegree[p->index]--;
+            if (indegree[p->index] == 0)
+                degarr[top++] = p->index;
+        }
+    }
+
+    if (count < graph.nodenum)
+    {
+        printf("å›¾ä¸­å­˜åœ¨ç¯è·¯ï¼Œç¯è·¯æ˜¯ï¼š\n");
+        for (i = 0; i < graph.nodenum; i++)
+        {
+            for (j = 0; j < count; j++)
+            {
+                if (strcmp(graph.roadlist[i].data, pnode[j]) == 0)
+                    break;
+            }
+            if (j >= count)
+                printf("%s-", graph.roadlist[i].data);
+        }
+        free(pnode);
+        free(indegree);
+        free(degarr);
+        return 0;
+    }
+    else
+    {
+        printf("å›¾ä¸­ä¸å­˜åœ¨ç¯è·¯\n");
+        free(pnode);
+        free(indegree);
+        free(degarr);
+        return 1;
+    }
+}
+
+void minDistance(ALGraph graph, int path[][MAXNUM], double shortpath[][MAXNUM], Context *ctx)
 {
-	char start[10];
-	char end[10];
-	int i=0;
-	int j=0;
-	//²éÑ¯Ö®Ç°ÏÈ¼ÆËãÈÎÒâÁ½µã¼äµÄ×î¶Ì¾àÀë
-	shortPath(graph,path,shortpath); 
-	printf("ÇëÊäÈëÒª²éÑ¯µÄÁ½¸ö¾°µãÃû³Æ£º\n");
-	scanf("%s",start);
-	scanf("%s",end);
-	i = locate(graph,start);
-	j = locate(graph,end);
-	printf("<%s>Óë<%s>¼äµÄ¾àÀëÊÇ£º%fÃ×¡£\n",start,end,shortpath[i][j]);
-	printf("<%s>Óë<%s>¼äµÄÂ·¾¶£º\n",start,end);
-	printf("%s",graph.roadlist[i].data);
-	printPath(graph,path,shortpath,i,j);
+    char start[10];
+    char end[10];
+    int i = 0;
+    int j = 0;
+    char buf[100];
+
+    shortPath(graph, path, shortpath, ctx);
+    printf("è¯·è¾“å…¥è¦æŸ¥è¯¢çš„èµ·ç‚¹å’Œç»ˆç‚¹åç§°ï¼š\n");
+    fgets(buf, sizeof(buf), stdin);
+    buf[strcspn(buf, "\n")] = '\0';
+    while (sscanf(buf, "%s %s", start, end) != 2)
+    {
+        printf("è¾“å…¥æ ¼å¼é”™è¯¯ï¼Œè¯·é‡æ–°è¾“å…¥èµ·ç‚¹å’Œç»ˆç‚¹ï¼š\n");
+        fgets(buf, sizeof(buf), stdin);
+        buf[strcspn(buf, "\n")] = '\0';
+    }
+
+    i = locate(graph, start);
+    j = locate(graph, end);
+
+    if (i == -1 || j == -1)
+    {
+        printf("è¾“å…¥çš„é¡¶ç‚¹ä¸å­˜åœ¨ï¼\n");
+        return;
+    }
+
+    printf("<%s>åˆ°<%s>çš„æœ€çŸ­è·ç¦»æ˜¯ï¼š%fã€‚\n", start, end, shortpath[i][j]);
+    printf("<%s>åˆ°<%s>çš„è·¯å¾„æ˜¯ï¼š\n", start, end);
+    printf("%s", graph.roadlist[i].data);
+    printPath(graph, path, shortpath, i, j);
+    printf("\n");
 }

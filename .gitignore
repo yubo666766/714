@@ -1,6 +1,11 @@
 *.o
-
-Project2.dev
-Project2.exe
-Project2.layout
-Makefile.win
+*.exe
+*.dev
+*.layout
+*.win
+Makefile
+.DS_Store
+Thumbs.db
+user.txt
+test_*.c
+test_*.exe

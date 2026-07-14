@@ -1,468 +1,401 @@
 #include "graph.h"
 #include "travels.h"
 
-double **parray; 
-int visited[MAXNUM];//±ê¼ÇÒÑ¾­·ÃÎÊµÄ¾­µä  0 Î´·ÃÎÊ  1 ÒÑ¾­·ÃÎÊ
-extern char path[MAXNUM][10];  //´æ´¢±éÀú¹ı³ÌÖĞË³Ğò ·ÃÎÊµÄ¾°µãÃû³Æ  
-char * guidePath[2 * MAXNUM];
-
-
-//´´½¨Í¼µÄÁÚ½Ó±í
-void createGraph(ALGraph * graph)
+void createGraph(ALGraph *graph)
 {
-	int i=0;
-	int k=0;
-	printf("ÇëÊäÈëÂÃÓÎÍ¼µÄ¾°µãÊıºÍ±ßÊı£º");
-	scanf("%d %d",&graph->nodenum,&graph->edgnum);
-	
-	for(i=0;i<graph->nodenum;i++) //Â¼Èë¾°µã 
-	{
-		printf("ÇëÊäÈëµÚ%d¸ö¾°µãÃû³Æ:",i);
-		scanf("%s",graph->roadlist[i].data);
-		graph->roadlist[i].first = NULL;
-	} 
-	
-	for(k=0;k<graph->edgnum;k++) //Â¼Èë±ß 
-	{
-		printf("ÇëÊäÈëµÚ%dÌõ±ßµÄÁ½¸ö¶¥µãºÍ³¤¶È£º",k);
-		int length = 0;
-		char c1[10],c2[10];
-		scanf("%s",c1);
-		scanf("%s",c2);
-		scanf("%d",&length);
-		int i = locate(*graph,c1);
-		int j = locate(*graph,c2);
-		CNode *node1 = (CNode *)malloc(sizeof(CNode));
-		CNode *node2 = (CNode *)malloc(sizeof(CNode));
-		node1->length = length;
-		node2->length = length;
-		node1->index = i;
-		node2->index = j;
-		node1->next = graph->roadlist[j].first;
-		graph->roadlist[j].first = node1;
-		node2->next = graph->roadlist[i].first;
-		graph->roadlist[i].first = node2;
-	} 
-}
- //²é¿´Õû¸öÍ¼ĞÅÏ¢
-void printGraph(ALGraph * graph)
-{
-	int i=0,j=0;
-	//¾ÍÊÇ´´½¨¾ØÕó£¨Ò²¾Í¶şÎ¬Êı×é£© 
-	//double **parray = (double *)malloc(sizeof(double)*graph->nodenum); 
-//	parray = (double *)malloc(sizeof(double)*graph->nodenum); 
-//	CNode *p = (CNode *)malloc(sizeof(CNode)); 
-//	for(i=0;i<graph->nodenum;i++)
-//	{
-//		parray[i] = (double *)malloc(sizeof(double)*graph->nodenum);
-//	}
-//	//³õÊ¼»¯¶şÎ¬Êı×é
-//	 for(i=0;i<graph->nodenum;i++)
-//	{
-//		for(j=0;j<graph->nodenum;j++)
-//		{
-//			if(i == j)
-//			{ 
-//				parray[i][j] = 0;
-//			}else
-//			{
-//				parray[i][j] = INF;
-//			}
-//		} 
-//	}
-//	//°Ñ¾°ÇøÂ·ÓÉÍ¼ÖĞ¾°µã¼äµÄ±ß´æµ½¶şÎ¬Êı×é
-//	 for(i=0;i<graph->nodenum;i++)
-//	{		
-//		for(p=graph->roadlist[i].first;p!=NULL;p=p->next)
-//		{
-//			j = p->index;
-//			parray[i][j] = p->length;
-//		} 
-//	}
-	
-	//Êä³öÁĞ±êÌâ  
-	 for(i=0;i<graph->nodenum;i++)
-	{
-		printf("\t%s",graph->roadlist[i].data);
-	}
-	printf("\n");
-	//Êä³öĞĞ±êÌâ ºÍµ¥Ôª¸ñÊı¾İ 
-	for(i=0;i<graph->nodenum;i++)
-	{
-		printf("%s\t",graph->roadlist[i].data);
-		for(j=0;j<graph->nodenum;j++)
-		{
-			printf("%4.f\t",parray[i][j]);
-		} 
-		printf("\n");
-	}
-//	free(p);
-//	free(parray);	
+    int i = 0;
+    int k = 0;
+    char buf[100];
+    printf("è¯·è¾“å…¥å›¾çš„é¡¶ç‚¹æ•°å’Œè¾¹æ•°ï¼š");
+    fgets(buf, sizeof(buf), stdin);
+    buf[strcspn(buf, "\n")] = '\0';
+    while (sscanf(buf, "%d %d", &graph->nodenum, &graph->edgnum) != 2)
+    {
+        printf("è¾“å…¥æ ¼å¼é”™è¯¯ï¼Œè¯·é‡æ–°è¾“å…¥é¡¶ç‚¹æ•°å’Œè¾¹æ•°ï¼š");
+        fgets(buf, sizeof(buf), stdin);
+        buf[strcspn(buf, "\n")] = '\0';
+    }
+
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        printf("è¯·è¾“å…¥ç¬¬%dä¸ªé¡¶ç‚¹åç§°ï¼š", i);
+        fgets(graph->roadlist[i].data, sizeof(graph->roadlist[i].data), stdin);
+        graph->roadlist[i].data[strcspn(graph->roadlist[i].data, "\n")] = '\0';
+        graph->roadlist[i].first = NULL;
+    }
+
+    for (k = 0; k < graph->edgnum; k++)
+    {
+        printf("è¯·è¾“å…¥ç¬¬%dæ¡è¾¹çš„èµ·ç‚¹ã€ç»ˆç‚¹å’Œæƒé‡ï¼š", k);
+        int length = 0;
+        char c1[10], c2[10];
+        fgets(buf, sizeof(buf), stdin);
+        buf[strcspn(buf, "\n")] = '\0';
+        while (sscanf(buf, "%s %s %d", c1, c2, &length) != 3)
+        {
+            printf("è¾“å…¥æ ¼å¼é”™è¯¯ï¼Œè¯·é‡æ–°è¾“å…¥èµ·ç‚¹ã€ç»ˆç‚¹å’Œæƒé‡ï¼š");
+            fgets(buf, sizeof(buf), stdin);
+            buf[strcspn(buf, "\n")] = '\0';
+        }
+
+        int i = locate(*graph, c1);
+        int j = locate(*graph, c2);
+
+        CNode *node1 = (CNode *)malloc(sizeof(CNode));
+        CNode *node2 = (CNode *)malloc(sizeof(CNode));
+        node1->length = length;
+        node2->length = length;
+        node1->index = i;
+        node2->index = j;
+
+        node1->next = graph->roadlist[j].first;
+        graph->roadlist[j].first = node1;
+        node2->next = graph->roadlist[i].first;
+        graph->roadlist[i].first = node2;
+    }
 }
 
-void transToMatrix(ALGraph * graph)
+void printGraph(ALGraph *graph, Context *ctx)
 {
-	int i=0,j=0;
-	//¾ÍÊÇ´´½¨¾ØÕó£¨Ò²¾Í¶şÎ¬Êı×é£© 
-	parray = (double *)malloc(sizeof(double)*graph->nodenum); 
-	CNode *p = (CNode *)malloc(sizeof(CNode)); 
-	for(i=0;i<graph->nodenum;i++)
-	{
-		parray[i] = (double *)malloc(sizeof(double)*graph->nodenum);
-	}
-	//³õÊ¼»¯¶şÎ¬Êı×é
-	 for(i=0;i<graph->nodenum;i++)
-	{
-		for(j=0;j<graph->nodenum;j++)
-		{
-			if(i == j)
-			{ 
-				parray[i][j] = 0;
-			}else
-			{
-				parray[i][j] = INF;
-			}
-		} 
-	}
-	//°Ñ¾°ÇøÂ·ÓÉÍ¼ÖĞ¾°µã¼äµÄ±ß´æµ½¶şÎ¬Êı×é
-	 for(i=0;i<graph->nodenum;i++)
-	{		
-		for(p=graph->roadlist[i].first;p!=NULL;p=p->next)
-		{
-			j = p->index;
-			parray[i][j] = p->length;
-		} 
-	}
-	free(p);
+    int i = 0, j = 0;
+
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        printf("\t%s", graph->roadlist[i].data);
+    }
+    printf("\n");
+
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        printf("%s\t", graph->roadlist[i].data);
+        for (j = 0; j < graph->nodenum; j++)
+        {
+            printf("%4.f\t", ctx->parray[i][j]);
+        }
+        printf("\n");
+    }
 }
 
-
-int getEdgeNum(ALGraph * graph,char vertexName[10])
+void transToMatrix(ALGraph *graph, Context *ctx)
 {
-	int num = 0;
-	CNode *p=NULL;
-	int i = locate(*graph,vertexName);
-	for(p=graph->roadlist[i].first;p!=NULL;p=p->next)
-	{
-		num++;
-	}
-	return num;	
+    int i = 0, j = 0;
+
+    if (ctx->parray != NULL)
+    {
+        for (i = 0; i < ctx->parrayRows; i++)
+        {
+            free(ctx->parray[i]);
+        }
+        free(ctx->parray);
+        ctx->parray = NULL;
+        ctx->parrayRows = 0;
+    }
+
+    ctx->parray = (double **)malloc(sizeof(double *) * graph->nodenum);
+    ctx->parrayRows = graph->nodenum;
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        ctx->parray[i] = (double *)malloc(sizeof(double) * graph->nodenum);
+    }
+
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        for (j = 0; j < graph->nodenum; j++)
+        {
+            if (i == j)
+            {
+                ctx->parray[i][j] = 0;
+            }
+            else
+            {
+                ctx->parray[i][j] = INF;
+            }
+        }
+    }
+
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        CNode *p = graph->roadlist[i].first;
+        while (p != NULL)
+        {
+            j = p->index;
+            ctx->parray[i][j] = p->length;
+            p = p->next;
+        }
+    }
 }
 
-//´´½¨µ¼ÓÎÍ¼ 
-void createGuideGraph(ALGraph * graph,ALGraph * guidgraph)
+int getEdgeNum(ALGraph *graph, char vertexName[10])
 {
-	DFSTraverse(*graph); //Éî¶ÈÓÅÏÈ±éÀú¾ö¶¨ÓÅÏÈÓÎÀÀÄÄĞ©¾°µã 
-	int k = 0;
-	int n = 0;
-	int flag = 0;
-	int i = 0;
-	int j = 0;
-	CNode *node1 = NULL;
-	CNode *node2 = NULL; 
-	//ÓÎÀÀÂ·¾¶¾¡Á¿²»×ßÒÑ¾­×ß¹ıµÄÂ·£¬×îºóÒª»Øµ½³ö·¢µã³Ë³µ 
-	char targetVertex[10] = "";
-	int isEnd = 0;
-	for(i = 0;i<graph->nodenum;i++) //path±£´æµÄÊÇÉî¶ÈÓÅÏÈ±éÀúË³ĞòµÄ¶¥µã£¬Òò´Ë¶¥µãÊıºÍÍ¼µÄ¶¥µãÊıÒ»Ñù¶à 
-	{
-		if(i==0)//µÚÒ»¸ö½Úµã 
-		{
-			guidePath[n++] = path[i];
-		}else if(i == graph->nodenum-1)//·ÃÎÊµ½ÁË×îºóÒ»¸ö½Úµã 
-		{
-			guidePath[n++] = path[i];
-			if(!isedg(*graph,path[i],path[0]))
-			{
-				flag = 1; 
-				isEnd = 1;
-				strcpy(targetVertex,path[0]);
-			} 			
-		} else //ä¯ÀÀÍ¾ÖĞµÄ½Úµã 
-		{
-			guidePath[n++] = path[i];
-			if(!isedg(*graph,path[i],path[i+1])) 
-			{
-				flag = 1; 
-				strcpy(targetVertex,path[i+1]);
-			}
-		}
-		if(flag)//ÔÚÒÑ¾­ä¯ÀÀµÄ¾°µãÂ·¾¶ÖĞÑ°ÕÒ¿ÉÒÔµ½´ïÏÂÒ»¸ö¶¥µã µÄ¶¥µã²¢¸´ÖÆµ½ guidePath
-		{
-			int tempIndex = n-1;					
-			while(!isedg(*graph,guidePath[tempIndex],targetVertex))
-			{
-				int temp =  0;
-				int mm = tempIndex;
-				for(;mm>=0;mm--)
-				{
-					if(strcmp(targetVertex,guidePath[mm]) ==0)
-					{
-						temp = mm;
-						break; 
-					}
-				} 
-				if(getEdgeNum(graph,guidePath[tempIndex])>1)
-				{					
-					CNode *p=NULL;
-					int x = locate(*graph,guidePath[tempIndex]);
-					for(p=graph->roadlist[x].first;p!=NULL;p=p->next)
-					{
-						if(strcmp(graph->roadlist[p->index].data,guidePath[tempIndex-1]) !=0)
-						{
-							for(;temp<tempIndex-1;temp++)
-							{
-								if(strcmp(graph->roadlist[p->index].data,guidePath[temp])==0)
-								{
-									break;
-								}
-							}
-							if(temp != tempIndex-1)
-							{
-								break;
-							}
-						}						
-					}
-					if(p!=NULL) //ÕÒµ½ÆäËûÂ·¾¶ 
-					{
-						tempIndex = temp;
-					}else 
-					{
-						tempIndex--;						
-					}
-				}else //×ßÀ´Ê±µÄÉÏÒ»¸ö½Úµã 
-				{
-					tempIndex--;				
-				} 
-				
-				if(tempIndex>=0)
-				{
-					guidePath[n++] = guidePath[tempIndex];
-				}else
-				{
-					break;
-				}
-			}
-			if(isEnd) //ÓÎÀÀ½áÊø 
-			{
-				guidePath[n] = guidePath[0];
-			}
-		} 
-		flag = 0;
-	} 
-//	for(i = 0;i<graph->nodenum-1;i++)
-//	{
-//		k=0;
-//		flag = 1;
-//		while(flag)
-//		{
-//			guidePath[n++] = path[i+k];  //path±£´æµÄÊÇÉî¶ÈÓÅÏÈ·ÃÎÊµÄ¾­µäĞòÁĞ 
-//			if(isedg(*graph,path[i+k],path[i+1]))
-//			{
-//				flag = 0;
-//			}else
-//			{
-//				k--;
-//			}			
-//		}		
-//	}
-//	guidePath[n] = path[i];
-
-	printf("µ¼ÓÎÏßÂ·Í¼£º\n");
-	for(i=0;i<=n;i++)
-	{
-		printf("->%s",guidePath[i]);
-	}
-	printf("\n");
-	//µ¼ÓÎÍ¼ÁÚ½Ó±í 
-	createGuideGraphEX(graph,guidgraph,n); 
-//	for(i=0;i<=n;i++)
-//	{
-//		visited[i]=0;
-//	}
-//	for(i=0;i<graph->nodenum;i++)
-//	{
-//		strcpy(guidgraph->roadlist[i].data , graph->roadlist[i].data);
-//		guidgraph->roadlist[i].first = NULL;
-//	}
-//	for(k=0;k<n;k++)
-//	{
-//		i = locate(*graph,guidePath[k]);
-//		j = locate(*graph,guidePath[k+1]);
-//		if(visited[j])
-//		{
-//			int m = k+2;
-//			if(m<=n)
-//			{
-//				while(visited[locate(*graph,guidePath[m])])
-//				{
-//					if(isedg(*graph,guidePath[k],guidePath[m]))
-//					{
-//						j = locate(*graph,guidePath[m]);
-//						visited[j] = 1;
-//						visited[i] = 1;
-//						node1 = (CNode *) malloc(sizeof(CNode));
-////					 	node2= (CNode *) malloc(sizeof(CNode));
-//					 	node1->index = j;
-//					 	node1->length = getlength(*graph,i,j);
-//					 	node1->next = guidgraph->roadlist[i].first;
-//					 	guidgraph->roadlist[i].first = node1;
-////					 	node2->next = guidgraph->roadlist[i].first;
-////					 	guidgraph->roadlist[i].first = node1;
-////						node1->next = node2;
-//						edgnum ++ ;
-//					}
-//					if(++m>=n)
-//					{
-//						break;
-//					}					
-//				}
-//			}
-//		}else
-//		{
-//			visited[j] = 1;
-//			visited[i] = 1;
-//			node1 = (CNode *) malloc(sizeof(CNode));
-////		 	node2= (CNode *) malloc(sizeof(CNode));
-//		 	node1->index = j;
-//		 	node1->length = getlength(*graph,i,j);
-//		 	node1->next = guidgraph->roadlist[i].first;
-//		 	guidgraph->roadlist[i].first = node1;
-////		 	node2->next = guidgraph->roadlist[i].first;
-////		 	guidgraph->roadlist[i].first = node1;
-////			node1->next = node2;
-//			edgnum ++ ;
-//		}		
-//	}
-//	guidgraph->nodenum = graph->nodenum;
-//	guidgraph->edgnum = edgnum;
+    int num = 0;
+    CNode *p = NULL;
+    int i = locate(*graph, vertexName);
+    for (p = graph->roadlist[i].first; p != NULL; p = p->next)
+    {
+        num++;
+    }
+    return num;
 }
 
-void createGuideGraphEX(ALGraph * graph,ALGraph * guidgraph,int n)
+void createGuideGraph(ALGraph *graph, ALGraph *guidgraph, Context *ctx)
 {
-	int i=0,j=0,k=0;
-	int edgnum = 0;
-	CNode *node = NULL; 
-	CNode *p = NULL;
-	for(i=0;i<graph->nodenum;i++)
-	{
-		strcpy(guidgraph->roadlist[i].data , graph->roadlist[i].data);
-		guidgraph->roadlist[i].first = NULL;
-	}
-	for(k=0;k<n-1;k++)
-	{
-		i = locate(*graph,guidePath[k]);
-		j = locate(*graph,guidePath[k+1]);
-		node = (CNode *) malloc(sizeof(CNode));
-		for(p = graph->roadlist[i].first;p!=NULL;p=p->next)
-		{
-			if(p->index == j)
-			{
-				node->length = p->length;
-				break;
-			}
-		}
-		node->index = j;
-		node->next = guidgraph->roadlist[i].first;
-		guidgraph->roadlist[i].first = node; 
-		edgnum ++ ;		
-	}
-	guidgraph->nodenum = graph->nodenum;
-	guidgraph->edgnum = edgnum;
-} 
+    DFSTraverse(*graph, ctx);
+    int n = 0;
+    int flag = 0;
+    int i = 0;
+    char targetVertex[10] = "";
+    int isEnd = 0;
 
-void saveGraph(ALGraph * graph)
-{
-	FILE *fp;
-	//±£´æ¶¥µãºÍ±ß²ÎÊı 
-	fp = fopen("graphParams.txt","w");
-	if(fp==NULL)
-	{
-		printf("´ò¿ªÍ¼²ÎÊıÎÄ¼ş¡¶%s¡·Ê§°Ü£¡\n","graphParams.txt");
-		return ;
-	}
-	fprintf(fp,"%d %d\n",graph->nodenum,graph->edgnum);
-	fclose(fp);
-	//±£´æ¶¥µã
-	fp = fopen("graphVertex.txt","w");
-	if(fp==NULL)
-	{
-		printf("´ò¿ªÍ¼¶¥µãÎÄ¼ş¡¶%s¡·Ê§°Ü£¡\n","graphVertex.txt");
-		return ;
-	}
-	int i = 0;
-	for(i=0;i<graph->nodenum;i++)
-	{
-		fprintf(fp,"%s\n",graph->roadlist[i].data);
-	}
-	fclose(fp);
-	//±£´æ»¡
-	 fp = fopen("graphEdge.txt","w");
-	if(fp==NULL)
-	{
-		printf("´ò¿ªÍ¼µÄ»¡ÎÄ¼ş¡¶%s¡·Ê§°Ü£¡\n","graphEdge.txt");
-		return ;
-	}
-	i = 0;
-	CNode *p=NULL; 
-	for(i=0;i<graph->nodenum;i++)
-	{
-		for(p=graph->roadlist[i].first;p!=NULL;p=p->next)
-		{
-			fprintf(fp,"%s %s %d\n",graph->roadlist[i].data,graph->roadlist[p->index].data,p->length);
-		}
-	}
-	fclose(fp);
-	printf("Í¼±£´æ³É¹¦£¡\n");	
-} 
-void loadGraph(ALGraph * graph)
-{
-	FILE *fp;
-	//¼ÓÔØÍ¼²ÎÊı 
-	fp = fopen("graphParams.txt","r");
-	if(fp==NULL)
-	{
-		printf("´ò¿ªÍ¼²ÎÊıÎÄ¼ş¡¶%s¡·Ê§°Ü£¡\n","graphParams.txt");
-		return ;
-	}
-	fscanf(fp,"%d %d\n",&graph->nodenum,&graph->edgnum);
-	fclose(fp);
-	//¼ÓÔØ¶¥µã
-	fp = fopen("graphVertex.txt","r");
-	if(fp==NULL)
-	{
-		printf("´ò¿ªÍ¼¶¥µãÎÄ¼ş¡¶%s¡·Ê§°Ü£¡\n","graphVertex.txt");
-		return ;
-	}
-	int i = 0;
-	for(i=0;i<graph->nodenum;i++)
-	{
-		fscanf(fp,"%s\n",graph->roadlist[i].data);
-		graph->roadlist[i].first = NULL;
-	}
-	fclose(fp);
-	//¼ÓÔØ»¡
-	 fp = fopen("graphEdge.txt","r");
-	if(fp==NULL)
-	{
-		printf("´ò¿ªÍ¼µÄ»¡ÎÄ¼ş¡¶%s¡·Ê§°Ü£¡\n","graphEdge.txt");
-		return ;
-	}
-	int length = 0;
-	CNode *p=NULL;
-	char v1[10]="";
-	char v2[10]=""; 
-	while(fscanf(fp,"%s %s %d",v1,v2,&length)!=EOF)
-	{
-		i = locate(*graph,v1);
-		p= (CNode *)malloc(sizeof(CNode));
-		p->length = length;
-		p->index = locate(*graph,v2);
-		p->next =  graph->roadlist[i].first;
-		graph->roadlist[i].first = p; 
-	}
-	fclose(fp);
-	printf("Í¼¼ÓÔØ³É¹¦£¡\n");
+    for (i = 0; i < graph->nodenum && n < 2 * MAXNUM - 1; i++)
+    {
+        if (i == 0)
+        {
+            ctx->guidePath[n++] = ctx->path[i];
+        }
+        else if (i == graph->nodenum - 1)
+        {
+            ctx->guidePath[n++] = ctx->path[i];
+            if (!isedg(*graph, ctx->path[i], ctx->path[0]))
+            {
+                flag = 1;
+                isEnd = 1;
+                strcpy(targetVertex, ctx->path[0]);
+            }
+        }
+        else
+        {
+            ctx->guidePath[n++] = ctx->path[i];
+            if (!isedg(*graph, ctx->path[i], ctx->path[i + 1]))
+            {
+                flag = 1;
+                strcpy(targetVertex, ctx->path[i + 1]);
+            }
+        }
+
+        if (flag)
+        {
+            int tempIndex = n - 1;
+            while (!isedg(*graph, ctx->guidePath[tempIndex], targetVertex) && n < 2 * MAXNUM - 1)
+            {
+                int temp = 0;
+                int mm = tempIndex;
+                for (; mm >= 0; mm--)
+                {
+                    if (strcmp(targetVertex, ctx->guidePath[mm]) == 0)
+                    {
+                        temp = mm;
+                        break;
+                    }
+                }
+
+                if (getEdgeNum(graph, ctx->guidePath[tempIndex]) > 1)
+                {
+                    CNode *p = NULL;
+                    int x = locate(*graph, ctx->guidePath[tempIndex]);
+                    for (p = graph->roadlist[x].first; p != NULL; p = p->next)
+                    {
+                        if (strcmp(graph->roadlist[p->index].data, ctx->guidePath[tempIndex - 1]) != 0)
+                        {
+                            for (; temp < tempIndex - 1; temp++)
+                            {
+                                if (strcmp(graph->roadlist[p->index].data, ctx->guidePath[temp]) == 0)
+                                {
+                                    break;
+                                }
+                            }
+                            if (temp != tempIndex - 1)
+                            {
+                                break;
+                            }
+                        }
+                    }
+                    if (p != NULL)
+                    {
+                        tempIndex = temp;
+                    }
+                    else
+                    {
+                        tempIndex--;
+                    }
+                }
+                else
+                {
+                    tempIndex--;
+                }
+
+                if (tempIndex >= 0 && n < 2 * MAXNUM - 1)
+                {
+                    ctx->guidePath[n++] = ctx->guidePath[tempIndex];
+                }
+                else
+                {
+                    break;
+                }
+            }
+            if (isEnd && n < 2 * MAXNUM)
+            {
+                ctx->guidePath[n] = ctx->guidePath[0];
+            }
+        }
+        flag = 0;
+    }
+
+    printf("ç”Ÿæˆçš„å¯¼æ¸¸å›¾è·¯å¾„ï¼š\n");
+    for (i = 0; i <= n; i++)
+    {
+        printf("->%s", ctx->guidePath[i]);
+    }
+    printf("\n");
+
+    createGuideGraphEX(graph, guidgraph, n, ctx);
 }
 
+void createGuideGraphEX(ALGraph *graph, ALGraph *guidgraph, int n, Context *ctx)
+{
+    int i = 0, j = 0, k = 0;
+    int edgnum = 0;
+    CNode *node = NULL;
+    CNode *p = NULL;
 
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        strcpy(guidgraph->roadlist[i].data, graph->roadlist[i].data);
+        guidgraph->roadlist[i].first = NULL;
+    }
 
+    for (k = 0; k < n - 1; k++)
+    {
+        i = locate(*graph, ctx->guidePath[k]);
+        j = locate(*graph, ctx->guidePath[k + 1]);
+        node = (CNode *)malloc(sizeof(CNode));
+
+        for (p = graph->roadlist[i].first; p != NULL; p = p->next)
+        {
+            if (p->index == j)
+            {
+                node->length = p->length;
+                break;
+            }
+        }
+
+        node->index = j;
+        node->next = guidgraph->roadlist[i].first;
+        guidgraph->roadlist[i].first = node;
+        edgnum++;
+    }
+
+    guidgraph->nodenum = graph->nodenum;
+    guidgraph->edgnum = edgnum;
+}
+
+void saveGraph(ALGraph *graph)
+{
+    FILE *fp;
+
+    fp = fopen("graphParams.txt", "w");
+    if (fp == NULL)
+    {
+        printf("ä¿å­˜å›¾å‚æ•°æ–‡ä»¶ %s å¤±è´¥ï¼\n", "graphParams.txt");
+        return;
+    }
+    fprintf(fp, "%d %d\n", graph->nodenum, graph->edgnum);
+    fclose(fp);
+
+    fp = fopen("graphVertex.txt", "w");
+    if (fp == NULL)
+    {
+        printf("ä¿å­˜å›¾é¡¶ç‚¹æ–‡ä»¶ %s å¤±è´¥ï¼\n", "graphVertex.txt");
+        return;
+    }
+    int i = 0;
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        fprintf(fp, "%s\n", graph->roadlist[i].data);
+    }
+    fclose(fp);
+
+    fp = fopen("graphEdge.txt", "w");
+    if (fp == NULL)
+    {
+        printf("ä¿å­˜å›¾è¾¹æ–‡ä»¶ %s å¤±è´¥ï¼\n", "graphEdge.txt");
+        return;
+    }
+    i = 0;
+    CNode *p = NULL;
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        for (p = graph->roadlist[i].first; p != NULL; p = p->next)
+        {
+            fprintf(fp, "%s %s %d\n", graph->roadlist[i].data, graph->roadlist[p->index].data, p->length);
+        }
+    }
+    fclose(fp);
+    printf("å›¾ä¿å­˜æˆåŠŸï¼\n");
+}
+
+void loadGraph(ALGraph *graph)
+{
+    FILE *fp;
+
+    fp = fopen("graphParams.txt", "r");
+    if (fp == NULL)
+    {
+        printf("åŠ è½½å›¾å‚æ•°æ–‡ä»¶ %s å¤±è´¥ï¼\n", "graphParams.txt");
+        graph->nodenum = 0;
+        graph->edgnum = 0;
+        return;
+    }
+    if (fscanf(fp, "%d %d", &graph->nodenum, &graph->edgnum) != 2)
+    {
+        printf("å›¾å‚æ•°æ–‡ä»¶æ ¼å¼é”™è¯¯ï¼\n");
+        graph->nodenum = 0;
+        graph->edgnum = 0;
+        fclose(fp);
+        return;
+    }
+    fclose(fp);
+    
+    if (graph->nodenum <= 0 || graph->nodenum > MAXNUM)
+    {
+        printf("é¡¶ç‚¹æ•°æ— æ•ˆï¼\n");
+        graph->nodenum = 0;
+        graph->edgnum = 0;
+        return;
+    }
+
+    fp = fopen("graphVertex.txt", "r");
+    if (fp == NULL)
+    {
+        printf("åŠ è½½å›¾é¡¶ç‚¹æ–‡ä»¶ %s å¤±è´¥ï¼\n", "graphVertex.txt");
+        return;
+    }
+    int i = 0;
+    for (i = 0; i < graph->nodenum; i++)
+    {
+        fscanf(fp, "%s\n", graph->roadlist[i].data);
+        graph->roadlist[i].first = NULL;
+    }
+    fclose(fp);
+
+    fp = fopen("graphEdge.txt", "r");
+    if (fp == NULL)
+    {
+        printf("åŠ è½½å›¾è¾¹æ–‡ä»¶ %s å¤±è´¥ï¼\n", "graphEdge.txt");
+        return;
+    }
+    int length = 0;
+    CNode *p = NULL;
+    char v1[10] = "";
+    char v2[10] = "";
+    while (fscanf(fp, "%s %s %d", v1, v2, &length) != EOF)
+    {
+        i = locate(*graph, v1);
+        p = (CNode *)malloc(sizeof(CNode));
+        p->length = length;
+        p->index = locate(*graph, v2);
+        p->next = graph->roadlist[i].first;
+        graph->roadlist[i].first = p;
+    }
+    fclose(fp);
+    printf("å›¾åŠ è½½æˆåŠŸï¼\n");
+}
